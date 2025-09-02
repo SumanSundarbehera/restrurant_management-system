@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Restaurant Management System — HTML & CSS</title>
+  <style>
+    :root{
+      --bg: #0b0c10;
+      --panel:#111318;
+      --muted:#9aa4af;
+      --text:#e8eef5;
+      --primary:#5b9cff;
+      --accent:#22c55e;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --radius:16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    @media (prefers-color-scheme: light){
+      :root{ --bg:#f6f7fb; --panel:#ffffff; --text:#0b1220; --muted:#5b6470; --shadow: 0 10px 30px rgba(2,6,23,.08);}  
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 600px at 10% -10%, rgba(91,156,255,.18), transparent), radial-gradient(800px 400px at 120% 20%, rgba(34,197,94,.13), transparent), var(--bg);color:var(--text);font:500 15px/1.55 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";}
+    a{color:inherit;text-decoration:none}
+    .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    .sidebar{position:sticky;top:0;height:100vh;padding:24px;background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)), var(--panel);border-right:1px solid rgba(148,163,184,.12)}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+    .logo{width:42px;height:42px;border-radius:12px;background:conic-gradient(from 180deg at 50% 50%, var(--primary), var(--accent));box-shadow:0 8px 20px rgba(91,156,255,.35)}
+    h1{font-size:18px;margin:0}
+    .muted{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+    .nav{display:grid;gap:6px;margin-top:8px}
+    .nav a{padding:12px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;border:1px solid transparent}
+    .nav a:hover{background:rgba(255,255,255,.04);border-color:rgba(148,163,184,.16)}
+    .nav a.active{background:linear-gradient(180deg, rgba(91,156,255,.15), rgba(91,156,255,.08));border-color:rgba(91,156,255,.35)}
+
+    .content{display:grid;grid-template-rows:auto 1fr;min-height:100vh}
+    header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;justify-content:space-between;padding:16px 22px;background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0));backdrop-filter: blur(8px);border-bottom:1px solid rgba(148,163,184,.12)}
+    header .search{flex:1;max-width:560px;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid rgba(148,163,184,.16);padding:10px 12px;border-radius:999px}
+    header input{all:unset;flex:1}
+    header .pill{padding:8px 12px;border-radius:999px;background:rgba(34,197,94,.12);border:1px dashed rgba(34,197,94,.35)}
+
+    main{padding:22px}
+
+    .grid{display:grid;gap:16px}
+    .kpis{grid-template-columns:repeat(4, minmax(0,1fr))}
+    .card{background:var(--panel);border:1px solid rgba(148,163,184,.16);box-shadow:var(--shadow);border-radius:var(--radius);padding:16px}
+    .card h3{margin:0 0 6px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .card .big{font-size:28px;font-weight:800}
+    .up{color:var(--accent)}
+    .down{color:var(--danger)}
+
+    .two-col{grid-template-columns: 2fr 1.3fr}
+    table{width:100%;border-collapse:separate;border-spacing:0 10px}
+    th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;text-align:left}
+    td,th{padding:10px 12px}
+    tbody tr{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.04));border:1px solid rgba(148,163,184,.16)}
+    tbody tr td:first-child{border-top-left-radius:10px;border-bottom-left-radius:10px}
+    tbody tr td:last-child{border-top-right-radius:10px;border-bottom-right-radius:10px}
+
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;border:1px solid rgba(148,163,184,.25)}
+    .badge.green{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35)}
+    .badge.yellow{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35)}
+    .badge.red{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35)}
+    .btn{display:inline-grid;place-items:center;padding:10px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));cursor:pointer}
+    .btn.primary{border-color:rgba(91,156,255,.45);background:linear-gradient(180deg, rgba(91,156,255,.25), rgba(91,156,255,.08))}
+    .btn.danger{border-color:rgba(239,68,68,.45);background:linear-gradient(180deg, rgba(239,68,68,.25), rgba(239,68,68,.08))}
+
+    /* Section routing (no JS) */
+    section{display:none}
+    section:target{display:block}
+    #dashboard:target ~ .sidebar .link-dashboard,
+    #orders:target ~ .sidebar .link-orders,
+    #tables:target ~ .sidebar .link-tables,
+    #menu:target ~ .sidebar .link-menu,
+    #inventory:target ~ .sidebar .link-inventory,
+    #staff:target ~ .sidebar .link-staff,
+    #reservations:target ~ .sidebar .link-res,
+    #settings:target ~ .sidebar .link-settings{background:linear-gradient(180deg, rgba(91,156,255,.15), rgba(91,156,255,.08));border-color:rgba(91,156,255,.35)}
+
+    /* Forms */
+    form{display:grid;gap:12px}
+    .field{display:grid;gap:6px}
+    label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    input[type="text"], input[type="number"], input[type="datetime-local"], select, textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:var(--panel);color:var(--text)}
+    textarea{min-height:90px;resize:vertical}
+
+    /* Modal (checkbox hack) */
+    #newOrderToggle{display:none}
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(2,6,23,.55);backdrop-filter:blur(6px)}
+    #newOrderToggle:checked ~ .modal{display:grid}
+    .modal .sheet{width:96%;max-width:720px;background:var(--panel);border:1px solid rgba(148,163,184,.18);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .app{grid-template-columns:1fr}
+      .sidebar{position:relative;height:auto;border-right:none;border-bottom:1px solid rgba(148,163,184,.12)}
+      .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .two-col{grid-template-columns:1fr}
+    }
+    @media (max-width: 560px){
+      header .pill{display:none}
+      .kpis{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sections live BEFORE sidebar so :target can style active link -->
+    <section id="dashboard">
+      <div class="content">
+        <header>
+          <div class="muted">Dashboard</div>
+          <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/></svg><input placeholder="Search (UI only)" /></div>
+          <label for="newOrderToggle" class="btn primary">+ New Order</label>
+          <div class="pill">Open Today: 10:00–23:00</div>
+        </header>
+        <main>
+          <div class="grid kpis">
+            <div class="card"><h3>Sales (Today)</h3><div class="big">₹ 32,450</div><div class="up">▲ 12.4% vs yesterday</div></div>
+            <div class="card"><h3>Orders</h3><div class="big">142</div><div class="up">▲ 6 new in queue</div></div>
+            <div class="card"><h3>Avg. Prep Time</h3><div class="big">14m</div><div class="down">▼ 2m faster</div></div>
+            <div class="card"><h3>Table Occupancy</h3><div class="big">78%</div><div class="up">Prime hours 19:00–22:00</div></div>
+          </div>
+
+          <div class="grid two-col" style="margin-top:16px">
+            <div class="card">
+              <h3>Live Orders</h3>
+              <table>
+                <thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Status</th><th>Total</th><th>ETA</th></tr></thead>
+                <tbody>
+                  <tr><td>#1023</td><td>Arjun</td><td>2</td><td><span class="badge yellow">Preparing</span></td><td>₹540</td><td>12:07</td></tr>
+                  <tr><td>#1022</td><td>Zara</td><td>5</td><td><span class="badge green">Ready</span></td><td>₹1,280</td><td>12:05</td></tr>
+                  <tr><td>#1021</td><td>Ravi</td><td>3</td><td><span class="badge yellow">Preparing</span></td><td>₹760</td><td>12:12</td></tr>
+                  <tr><td>#1020</td><td>Ananya</td><td>1</td><td><span class="badge red">Delayed</span></td><td>₹320</td><td>12:20</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <h3>Top Items</h3>
+              <table>
+                <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Sold</th></tr></thead>
+                <tbody>
+                  <tr><td>Paneer Tikka</td><td>Starters</td><td>₹240</td><td>58</td></tr>
+                  <tr><td>Margherita Pizza</td><td>Main</td><td>₹399</td><td>45</td></tr>
+                  <tr><td>Masala Dosa</td><td>Main</td><td>₹180</td><td>41</td></tr>
+                  <tr><td>Cold Coffee</td><td>Beverages</td><td>₹120</td><td>63</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="orders">
+      <div class="content">
+        <header>
+          <div class="muted">Orders</div>
+          <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/></svg><input placeholder="Search orders" /></div>
+          <label for="newOrderToggle" class="btn primary">+ New Order</label>
+        </header>
+        <main>
+          <div class="card">
+            <h3>All Orders (Sample)</h3>
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Channel</th><th>Customer</th><th>Items</th><th>Status</th><th>Total</th><th>Time</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>#1019</td><td>Dine‑In</td><td>Kavya</td><td>4</td><td><span class="badge green">Paid</span></td><td>₹1,150</td><td>11:37</td></tr>
+                <tr><td>#1018</td><td>Delivery</td><td>Rahul</td><td>2</td><td><span class="badge yellow">Preparing</span></td><td>₹520</td><td>11:29</td></tr>
+                <tr><td>#1017</td><td>Takeaway</td><td>Nisha</td><td>3</td><td><span class="badge red">Issue</span></td><td>₹780</td><td>11:20</td></tr>
+                <tr><td>#1016</td><td>Dine‑In</td><td>Group 5</td><td>9</td><td><span class="badge green">Paid</span></td><td>₹3,240</td><td>11:10</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="tables">
+      <div class="content">
+        <header>
+          <div class="muted">Tables</div>
+          <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/></svg><input placeholder="Find table" /></div>
+          <a href="#reservations" class="btn">Reservations</a>
+        </header>
+        <main>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(220px,1fr));gap:14px">
+            <!-- Sample table cards -->
+            <div class="card"><div class="muted">Table A1</div><div class="big">4 Seats</div><div class="badge green">Occupied • Order #1023</div></div>
+            <div class="card"><div class="muted">Table A2</div><div class="big">2 Seats</div><div class="badge">Available</div></div>
+            <div class="card"><div class="muted">Table B1</div><div class="big">6 Seats</div><div class="badge yellow">Reserved 12:30</div></div>
+            <div class="card"><div class="muted">Table B2</div><div class="big">4 Seats</div><div class="badge green">Occupied • #1021</div></div>
+            <div class="card"><div class="muted">Patio P1</div><div class="big">2 Seats</div><div class="badge">Available</div></div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="menu">
+      <div class="content">
+        <header>
+          <div class="muted">Menu</div>
+          <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/></svg><input placeholder="Search menu items" /></div>
+          <a href="#new-item" class="btn primary">+ Add Item</a>
+        </header>
+        <main>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+            <div class="card"><div class="muted">Starter</div><div class="big">Tomato Soup</div><div>₹120</div></div>
+            <div class="card"><div class="muted">Main</div><div class="big">Veg Biryani</div><div>₹260</div></div>
+            <div class="card"><div class="muted">Main</div><div class="big">Butter Chicken</div><div>₹320</div></div>
+            <div class="card"><div class="muted">Dessert</div><div class="big">Gulab Jamun</div><div>₹90</div></div>
+            <div class="card"><div class="muted">Beverage</div><div class="big">Lassi (Sweet)</div><div>₹110</div></div>
+          </div>
+          <div id="new-item" style="margin-top:16px" class="card">
+            <h3>Add New Menu Item</h3>
+            <form>
+              <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+                <div class="field"><label>Item Name</label><input type="text" placeholder="e.g., Hakka Noodles" /></div>
+                <div class="field"><label>Category</label>
+                  <select><option>Starter</option><option>Main</option><option>Dessert</option><option>Beverage</option></select>
+                </div>
+                <div class="field"><label>Price (₹)</label><input type="number" min="0" step="10" placeholder="200"/></div>
+                <div class="field"><label>Availability</label>
+                  <select><option>Available</option><option>Out of Stock</option></select>
+                </div>
+              </div>
+              <div class="field"><label>Description</label><textarea placeholder="Short description"></textarea></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="reset">Clear</button><button class="btn primary" type="button">Save (UI only)</button></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="inventory">
+      <div class="content">
+        <header>
+          <div class="muted">Inventory</div>
+          <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/></svg><input placeholder="Search stock" /></div>
+        </header>
+        <main>
+          <div class="card">
+            <h3>Stock Levels</h3>
+            <table>
+              <thead><tr><th>Item</th><th>Unit</th><th>In Stock</th><th>Reorder Point</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Rice</td><td>Kg</td><td>28</td><td>20</td><td><span class="badge green">OK</span></td></tr>
+                <tr><td>Cooking Oil</td><td>L</td><td>6</td><td>10</td><td><span class="badge yellow">Low</span></td></tr>
+                <tr><td>Chicken</td><td>Kg</td><td>4</td><td>12</td><td><span class="badge red">Reorder</span></td></tr>
+                <tr><td>Paneer</td><td>Kg</td><td>7</td><td>8</td><td><span class="badge yellow">Low</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="staff">
+      <div class="content">
+        <header>
+          <div class="muted">Staff</div>
+          <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/></svg><input placeholder="Search staff" /></div>
+          <a href="#new-staff" class="btn primary">+ Add Staff</a>
+        </header>
+        <main>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(260px,1fr));gap:14px">
+            <div class="card"><div class="big">Aisha Khan</div><div class="muted">Floor Manager</div><div class="badge green">On Duty</div></div>
+            <div class="card"><div class="big">Rohit Verma</div><div class="muted">Head Chef</div><div class="badge">Off Duty</div></div>
+            <div class="card"><div class="big">Meera Nair</div><div class="muted">Barista</div><div class="badge green">On Duty</div></div>
+          </div>
+          <div id="new-staff" style="margin-top:16px" class="card">
+            <h3>Add New Staff</h3>
+            <form>
+              <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+                <div class="field"><label>Full Name</label><input type="text" placeholder="e.g., John Doe"/></div>
+                <div class="field"><label>Role</label><input type="text" placeholder="e.g., Server"/></div>
+                <div class="field"><label>Shift</label>
+                  <select><option>Morning</option><option>Evening</option><option>Night</option></select>
+                </div>
+                <div class="field"><label>Contact</label><input type="text" placeholder="Phone or Email"/></div>
+              </div>
+              <div class="field"><label>Notes</label><textarea placeholder="Any additional info"></textarea></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="reset">Clear</button><button class="btn primary" type="button">Save (UI only)</button></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="reservations">
+      <div class="content">
+        <header>
+          <div class="muted">Reservations</div>
+          <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/></svg><input placeholder="Search reservations" /></div>
+        </header>
+        <main>
+          <div class="card">
+            <h3>Today's Bookings</h3>
+            <table>
+              <thead><tr><th>Name</th><th>Size</th><th>Time</th><th>Table</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Priya S</td><td>2</td><td>12:30</td><td>A2</td><td><span class="badge yellow">Arriving</span></td></tr>
+                <tr><td>Menon Family</td><td>6</td><td>13:15</td><td>B1</td><td><span class="badge green">Seated</span></td></tr>
+                <tr><td>Office Team</td><td>10</td><td>20:00</td><td>Hall</td><td><span class="badge">Confirmed</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <h3>Create Reservation</h3>
+            <form>
+              <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+                <div class="field"><label>Guest Name</label><input type="text" placeholder="e.g., Ritu"/></div>
+                <div class="field"><label>Party Size</label><input type="number" min="1" step="1" placeholder="2"/></div>
+                <div class="field"><label>Date & Time</label><input type="datetime-local"/></div>
+                <div class="field"><label>Table Preference</label><input type="text" placeholder="e.g., Window"/></div>
+              </div>
+              <div class="field"><label>Notes</label><textarea placeholder="Allergies, special requests..."></textarea></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="reset">Clear</button><button class="btn primary" type="button">Save (UI only)</button></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="settings">
+      <div class="content">
+        <header>
+          <div class="muted">Settings</div>
+          <div class="search" style="opacity:.5"><input disabled value="Settings are demo-only" /></div>
+        </header>
+        <main>
+          <div class="card">
+            <h3>Restaurant Info</h3>
+            <form>
+              <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+                <div class="field"><label>Name</label><input type="text" value="Blue Basil Bistro"/></div>
+                <div class="field"><label>Phone</label><input type="text" value="(+91) 98765 43210"/></div>
+                <div class="field"><label>Opening Hours</label><input type="text" value="10:00 – 23:00"/></div>
+                <div class="field"><label>Address</label><input type="text" value="MG Road, Bengaluru"/></div>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="reset">Reset</button><button class="btn primary" type="button">Save (UI only)</button></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- Sidebar (persistent) -->
+    <aside class="sidebar">
+      <div class="brand"><div class="logo"></div><div>
+        <h1>Resto Manager</h1>
+        <div class="muted">HTML + CSS Demo</div>
+      </div></div>
+      <nav class="nav">
+        <a class="link-dashboard" href="#dashboard">🏠 Dashboard</a>
+        <a class="link-orders" href="#orders">🧾 Orders</a>
+        <a class="link-tables" href="#tables">🍽️ Tables</a>
+        <a class="link-menu" href="#menu">📋 Menu</a>
+        <a class="link-inventory" href="#inventory">📦 Inventory</a>
+        <a class="link-staff" href="#staff">👥 Staff</a>
+        <a class="link-res" href="#reservations">📅 Reservations</a>
+        <a class="link-settings" href="#settings">⚙️ Settings</a>
+      </nav>
+      <div style="margin-top:18px" class="muted">Tip: Use the left nav to switch sections (no JavaScript required — powered by CSS :target)</div>
+    </aside>
+  </div>
+
+  <!-- New Order Modal (CSS only) -->
+  <input id="newOrderToggle" type="checkbox"/>
+  <div class="modal">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div style="font-weight:800;font-size:18px">Create New Order</div>
+        <label for="newOrderToggle" class="btn">Close</label>
+      </div>
+      <form>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div class="field"><label>Customer Name</label><input type="text" placeholder="Walk‑in"/></div>
+          <div class="field"><label>Channel</label>
+            <select><option>Dine‑In</option><option>Takeaway</option><option>Delivery</option></select>
+          </div>
+          <div class="field"><label>Table</label><input type="text" placeholder="e.g., A2"/></div>
+          <div class="field"><label>Total (₹)</label><input type="number" min="0" step="10" placeholder="0"/></div>
+        </div>
+        <div class="field"><label>Items</label><textarea placeholder="e.g., 2× Paneer Tikka, 1× Cold Coffee"></textarea></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+          <button class="btn" type="reset">Clear</button>
+          <label for="newOrderToggle" class="btn primary">Save (UI only)</label>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Default route -->
+  <script>
+    // Just to ensure a default section is visible on first load when no hash is present.
+    if(!location.hash){ location.hash = '#dashboard'; }
+  </script>
+</body>
+</html>
